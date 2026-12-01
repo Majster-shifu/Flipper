@@ -1,5 +1,3 @@
-# keylogger_with_webhook_text_horizontal.py
-
 import os
 import time
 import threading
