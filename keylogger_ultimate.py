@@ -86,61 +86,57 @@ def send_log():
             print(f"An error occurred: {e}")
 
 def get_system_info():
-    # Pobierzemy adres IP i maskę podsieci
     interfaces = psutil.net_if_addrs()
-    ip_info = []
+
+    ip_lines = []
+    mac_lines = []
+    gw_lines = []
+    dns_lines = []
+
+    af_link = getattr(psutil, "AF_LINK", None)
+
     for interface, addrs in interfaces.items():
         for addr in addrs:
-            if addr.family == psutil.AF_INET:
-                ip_info.append(f"Interface: {interface}\n")
-                ip_info.append(f"IP Address: {addr.address}\n")
-                ip_info.append(f"Subnet Mask: {addr.netmask}\n")
+            if addr.family == socket.AF_INET:
+                ip_lines.append(f"Interface: {interface} | IP: {addr.address} | Mask: {addr.netmask}")
+                gw_lines.append(f"Interface: {interface} | Candidate GW/IF IP: {addr.address}")
+                dns_lines.append(f"Interface: {interface} | Candidate DNS/IF IP: {addr.address}")
                 break
-    # Pobierzemy adres MAC
-    mac_info = []
+
     for interface, addrs in interfaces.items():
         for addr in addrs:
-            if addr.family == psutil.AF_LINK:
-                mac_info.append(f"Interface: {interface}\n")
-                mac_info.append(f"MAC Address: {addr.address}\n")
+            if af_link is not None and addr.family == af_link:
+                mac_lines.append(f"Interface: {interface} | MAC: {addr.address}")
                 break
-    # Pobierzemy bramę domyślną i serwery DNS
-    gw_info = []
-    dns_info_list = []
-    for interface, addrs in interfaces.items():
-        for addr in addrs:
-            if addr.family == psutil.AF_INET:
-                gw_info.append(f"Interface: {interface}\n")
-                gw_info.append(f"Default Gateway: {addr.address}\n")
-                break
-    for interface, addrs in interfaces.items():
-        for addr in addrs:
-            if addr.family == psutil.AF_INET:
-                dns_info_list.append(f"Interface: {interface}\n")
-                dns_info_list.append(f"DNS Servers: {addr.address}\n")
-                break
-    # Użyjemy biblioteki geocoder do uzyskania lokalizacji IP
+
     try:
         ip = socket.gethostbyname(socket.gethostname())
         location = geocoder.ip(ip)
-        if location and location.ok:
-            location_info = f"Geographical Location: {location.city}, {location.country}\n"
+        if location and location.ok and location.city and location.country:
+            location_info = f"{location.city}, {location.country}"
         else:
-            location_info = "Geographical Location: Unknown\n"
+            location_info = "Unknown / Local IP"
     except Exception as e:
-        location_info = f"Geographical Location: Error retrieving IP - {e}\n"
-    system_info = (
-        f"```System Information:\n"
-        f"- **Hostname:** {socket.gethostname()}\n"
-        f"- **OS Version:** {platform.platform()}\n"
-        f"- **Compiler Version:** {platform.python_compiler()}\n"
-        f"- **Current User:** {os.getlogin()}\n"
-        f"{location_info}"
-        f"{"".join(ip_info)}\n"
-        f"{"".join(mac_info)}\n"
-        f"{"".join(gw_info)}\n"
-        f"{"".join(dns_info_list)}\n"
-        f"```"
+        location_info = f"Error - {e}"
+
+    ip_text = "\n".join(ip_lines) if ip_lines else "Brak"
+    mac_text = "\n".join(mac_lines) if mac_lines else "Brak"
+    gw_text = "\n".join(gw_lines) if gw_lines else "Brak"
+    dns_text = "\n".join(dns_lines) if dns_lines else "Brak"
+
+    return (
+        "```text\n"
+        "System Information:\n"
+        f"- Hostname: {socket.gethostname()}\n"
+        f"- OS Version: {platform.platform()}\n"
+        f"- Compiler Version: {platform.python_compiler()}\n"
+        f"- Current User: {os.getlogin()}\n"
+        f"- Geographical Location: {location_info}\n"
+        f"- IPv4:\n{ip_text}\n"
+        f"- MAC:\n{mac_text}\n"
+        f"- Gateway info:\n{gw_text}\n"
+        f"- DNS info:\n{dns_text}\n"
+        "```"
     )
     return system_info
 
